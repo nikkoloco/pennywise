@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz";
-import { endOfDay, endOfMonth, format, startOfDay, startOfMonth } from "date-fns";
+import { endOfDay, endOfMonth, format, startOfDay, startOfMonth, subMonths } from "date-fns";
 
 export const TZ = "Asia/Manila";
 
@@ -41,6 +41,14 @@ export function formatLongDate(d: Date) {
  */
 export function dayKey(d: Date) {
   return format(new TZDate(d, TZ), "yyyy-MM-dd");
+}
+
+/**
+ * The earliest day still open for logging or correcting after the fact: two
+ * months back, far enough to catch up on anything missed.
+ */
+export function editableFrom() {
+  return dayKey(subMonths(now(), 2));
 }
 
 export function monthKey(d: Date = now()) {

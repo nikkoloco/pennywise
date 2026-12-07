@@ -1,4 +1,3 @@
-import { subDays } from "date-fns";
 import { CalendarGrid } from "@/components/calendar/CalendarGrid";
 import { MonthObligations } from "@/components/calendar/MonthObligations";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -19,9 +18,9 @@ import { buildEventCards } from "@/lib/events";
 import { monthObligations } from "@/lib/obligations";
 import {
   dayKey,
+  editableFrom,
   monthKey,
   monthRangeOf,
-  now,
   previousMonthRange,
 } from "@/lib/time";
 import { currentUserId } from "@/lib/user";
@@ -34,8 +33,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
   // A month in progress is only compared against the same stretch of the last one.
   const todayKey = dayKey(new Date());
-  // Recent enough to still remember, so a slip can be corrected in place.
-  const editableFrom = dayKey(subDays(now(), 30));
+  const editableSince = editableFrom();
   const partialThrough = key === monthKey() ? Number(todayKey.slice(8)) : undefined;
 
   const userId = await currentUserId();
@@ -87,7 +85,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       <CalendarGrid
         monthKey={key}
         todayKey={todayKey}
-        editableFrom={editableFrom}
+        editableFrom={editableSince}
         categories={categoryGroups(categories)}
         events={planned.map((c) => ({ id: c.id, name: c.name, emoji: c.emoji }))}
         dues={owedItems.filter((o) => o.dueOn?.startsWith(key))}
