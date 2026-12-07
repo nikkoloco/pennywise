@@ -1,6 +1,8 @@
 import { PayScheduleProvider } from "@/components/PayScheduleProvider";
+import { AppBar } from "@/components/ui/AppBar";
 import { TabBar } from "@/components/ui/TabBar";
 import { getPaySchedule } from "@/db/queries";
+import { currentTheme } from "@/lib/theme-cookie";
 import { currentUserId } from "@/lib/user";
 
 /**
@@ -9,12 +11,16 @@ import { currentUserId } from "@/lib/user";
  * would differ between server and client render.
  */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const schedule = await getPaySchedule(await currentUserId());
+  const [schedule, theme] = await Promise.all([
+    getPaySchedule(await currentUserId()),
+    currentTheme(),
+  ]);
 
   return (
     <PayScheduleProvider schedule={schedule}>
       {/* Clears the fixed tab bar plus the home indicator beneath it. */}
       <div className="flex flex-1 flex-col pb-[calc(env(safe-area-inset-bottom)+4.5rem)]">
+        <AppBar theme={theme} />
         {children}
       </div>
       <TabBar />

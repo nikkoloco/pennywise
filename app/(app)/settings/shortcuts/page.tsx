@@ -31,7 +31,7 @@ export default async function ShortcutsPage() {
 
   return (
     <main className="flex flex-1 flex-col gap-6 pb-6">
-      <header className="safe-top flex items-center gap-3 px-6 pt-6 pb-2">
+      <header className="flex items-center gap-3 px-6 pt-3 pb-2">
         <Link
           href="/settings"
           aria-label="Back to settings"

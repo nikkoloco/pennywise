@@ -4,7 +4,7 @@ type Props = { title: string; subtitle?: string };
 
 export function PageHeader({ title, subtitle }: Props) {
   return (
-    <header className="safe-top flex items-start justify-between px-6 pt-6 pb-2">
+    <header className="flex items-start justify-between px-6 pt-3 pb-2">
       <div>
         <h1 className="text-lg font-bold text-paper">{title}</h1>
         {subtitle && <p className="text-xs text-sky-300">{subtitle}</p>}
