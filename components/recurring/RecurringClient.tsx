@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { usePaySchedule } from "@/components/PayScheduleProvider";
 import { cutoffCount, cutoffLabel } from "@/lib/payPeriod";
-import { scheduleLabel } from "@/lib/recurring";
+import { type MissedPayment, scheduleLabel } from "@/lib/recurring";
+import { dayLabel } from "@/lib/time";
 
 export type RecurringCard = {
   id: string;
@@ -37,6 +38,8 @@ export type RecurringCard = {
   dueCount: number;
   /** How many of them a logged expense has already settled. */
   paidCount: number;
+  /** Past pay periods it was owed in but never logged, most recent first. */
+  missed: MissedPayment[];
 };
 
 type Props = {
@@ -78,14 +81,17 @@ export function RecurringClient({ cards, cutoff, startMonth, categories }: Props
   /**
    * Logging is the same action as anywhere else, carrying the entry's id so
    * the payment can be seen as settled. Nothing is ever written on a schedule.
+   * A missed payment is stamped with a day in its own period, so it settles
+   * that period rather than this one.
    */
-  function pay(card: RecurringCard) {
+  function pay(card: RecurringCard, spentOn?: string) {
     startTransition(() =>
       logExpense({
         categoryId: card.categoryId,
         amountMinor: card.amountMinor,
         note: card.name,
         recurringId: card.id,
+        spentOn,
       }),
     );
   }
@@ -141,6 +147,25 @@ export function RecurringClient({ cards, cutoff, startMonth, categories }: Props
                   </div>
                   <Amount minor={card.amountMinor} size="sm" />
                 </button>
+
+                {card.missed.length > 0 && (
+                  <ul className="mt-3 divide-y divide-ink-700">
+                    {card.missed.map((miss) => (
+                      <li key={miss.label} className="flex items-center gap-3 py-2">
+                        <p className="min-w-0 flex-1 text-xs text-gold-500">
+                          {miss.count > 1 ? `${miss.count} missed` : "Missed"} · {miss.label}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => pay(card, miss.day)}
+                          className="min-h-11 shrink-0 rounded-full bg-ink-700 px-3 text-xs font-semibold text-sky-200"
+                        >
+                          Log for {dayLabel(miss.day)}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 <div className="mt-4 flex items-center justify-between gap-3">
                   {owed && (

@@ -1,7 +1,21 @@
 import { TZDate } from "@date-fns/tz";
-import { addDays, addMonths, differenceInCalendarDays, startOfDay } from "date-fns";
-import { type PaySchedule, cutoffCount, cutoffsIn, payPeriodOf } from "./payPeriod";
-import { TZ, monthOf, monthRangeOf, monthsUntil } from "./time";
+import {
+  addDays,
+  addMonths,
+  differenceInCalendarDays,
+  getDaysInMonth,
+  startOfDay,
+} from "date-fns";
+import {
+  type PaySchedule,
+  cutoffCount,
+  cutoffNumber,
+  cutoffsIn,
+  payPeriodLabel,
+  payPeriodMonth,
+  payPeriodOf,
+} from "./payPeriod";
+import { TZ, dayKey, monthKey, monthOf, monthRangeOf, monthsUntil } from "./time";
 
 /**
  * When a recurring payment is due, and how many times.
@@ -198,6 +212,50 @@ export function buildRecurringCards(
       paidCount: paidCounts.get(entry.id) ?? 0,
     }))
     .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+}
+
+/** A past pay period and how many payments each entry logged inside it. */
+export type PastPeriod = { range: Range; paid: Map<string, number> };
+
+/** A past pay period this entry owed more than was logged in it. */
+export type MissedPayment = { day: string; label: string; count: number };
+
+/**
+ * The payments an entry owed in past pay periods but never had logged, most
+ * recent first. Each carries the day to stamp a late entry with, so logging
+ * it now settles the period it belonged to.
+ */
+export function missedPayments(
+  entry: RecurringRow,
+  periods: PastPeriod[],
+  schedule: PaySchedule,
+): MissedPayment[] {
+  return periods.flatMap(({ range, paid }) => {
+    const due = dueCount(entry, payPeriodMonth(range), cutoffNumber(range, schedule), schedule);
+    const count = due - (paid.get(entry.id) ?? 0);
+    if (count <= 0) return [];
+    return [{ day: dayTaken(range, entry.payOnDay), label: payPeriodLabel(range), count }];
+  });
+}
+
+/**
+ * The day inside a period a payment was taken: its fixed day of the month
+ * when that falls in the period, otherwise the payday that closes it.
+ */
+function dayTaken(range: Range, payOnDay: number | null) {
+  const end = dayKey(range.end);
+  if (payOnDay === null) return end;
+
+  const start = dayKey(range.start);
+  for (const at of [range.end, range.start]) {
+    const day = `${monthKey(at)}-${padDay(Math.min(payOnDay, getDaysInMonth(new TZDate(at, TZ))))}`;
+    if (day >= start && day <= end) return day;
+  }
+  return end;
+}
+
+function padDay(day: number) {
+  return String(day).padStart(2, "0");
 }
 
 function rank(card: { dueCount: number; paidCount: number }) {
