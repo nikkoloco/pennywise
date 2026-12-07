@@ -113,6 +113,13 @@
       "when": 1790235434725,
       "tag": "0015_add_expense_owed",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796613374890,
+      "tag": "0016_add_gadgets",
+      "breakpoints": true
     }
   ]
 }

@@ -50,6 +50,7 @@ export const DEFAULT_CATEGORIES = [
     color: "swatch-12",
     children: ["Stocks", "Commodities", "Crypto"],
   },
+  { name: "Gadgets", emoji: "📱", color: "swatch-2", children: [] },
   { name: "Miscellaneous", emoji: "📦", color: "swatch-8", children: [] },
 ];
 
