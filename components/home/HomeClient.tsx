@@ -338,6 +338,7 @@ export function HomeClient({
         items={owed}
         todayKey={todayKey}
         onSettle={(id) => startTransition(() => settleExpense(id))}
+        onDelete={(id) => startTransition(() => deleteExpense(id))}
       />
 
       {plans.length > 0 && (

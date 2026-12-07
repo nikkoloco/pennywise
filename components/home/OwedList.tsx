@@ -18,13 +18,15 @@ type Props = {
   items: OwedItem[];
   todayKey: string;
   onSettle: (id: string) => void;
+  /** For an entry that should never have been logged at all. */
+  onDelete: (id: string) => void;
 };
 
 /**
  * Purchases made on a card or with borrowed money. They are logged, but the
  * money has not left yet, so they wait here until they are paid back.
  */
-export function OwedList({ items, todayKey, onSettle }: Props) {
+export function OwedList({ items, todayKey, onSettle, onDelete }: Props) {
   if (items.length === 0) return null;
 
   // No total here: the summary above carries it as "Still owed".
@@ -56,6 +58,27 @@ export function OwedList({ items, todayKey, onSettle }: Props) {
               className="min-h-11 shrink-0 rounded-full bg-ink-700 px-3 text-xs font-semibold text-sky-200"
             >
               Paid
+            </button>
+            {/* Sits beside "Paid", so it asks first: a mis-tap would lose the entry. */}
+            <button
+              type="button"
+              onClick={() =>
+                confirm(`Delete ${item.note || item.categoryName}?`) && onDelete(item.id)
+              }
+              aria-label={`Delete ${item.note || item.categoryName}`}
+              className="flex size-11 shrink-0 items-center justify-center text-sky-400"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
             </button>
           </li>
         ))}
