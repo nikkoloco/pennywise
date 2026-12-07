@@ -217,8 +217,18 @@ export function buildRecurringCards(
 /** A past pay period and how many payments each entry logged inside it. */
 export type PastPeriod = { range: Range; paid: Map<string, number> };
 
-/** A past pay period this entry owed more than was logged in it. */
-export type MissedPayment = { day: string; label: string; count: number };
+/**
+ * A past pay period this entry owed more than was logged in it. `day` is the
+ * suggested day to log it on; `from` and `to` bound the period, so any day
+ * picked between them still settles it.
+ */
+export type MissedPayment = {
+  day: string;
+  from: string;
+  to: string;
+  label: string;
+  count: number;
+};
 
 /**
  * The payments an entry owed in past pay periods but never had logged, most
@@ -234,7 +244,15 @@ export function missedPayments(
     const due = dueCount(entry, payPeriodMonth(range), cutoffNumber(range, schedule), schedule);
     const count = due - (paid.get(entry.id) ?? 0);
     if (count <= 0) return [];
-    return [{ day: dayTaken(range, entry.payOnDay), label: payPeriodLabel(range), count }];
+    return [
+      {
+        day: dayTaken(range, entry.payOnDay),
+        from: dayKey(range.start),
+        to: dayKey(range.end),
+        label: payPeriodLabel(range),
+        count,
+      },
+    ];
   });
 }
 
